@@ -6,6 +6,8 @@ import Ansi from "../src/index";
 const GREEN_FG = "\u001b[32m";
 const YELLOW_BG = "\u001b[43m";
 const BOLD = "\u001b[1m";
+const BOLD_UNDERLINE = "\u001b[1;4m";
+const UNDERLINE_STRIKETHROUGH = "\u001b[4;9m";
 const RESET = "\u001b[0;m";
 
 describe("Ansi", () => {
@@ -387,6 +389,26 @@ describe("Ansi", () => {
       );
     });
 
+    test("can add multiple text decoration classes", () => {
+      const { container } = render(
+        React.createElement(
+          Ansi,
+          { useClasses: true },
+          BOLD_UNDERLINE + "world" + RESET,
+        ),
+      );
+      const codeElement = container.querySelector("code");
+      const styledSpan = container.querySelector(".ansi-bold.ansi-underline");
+
+      expect(codeElement).toBeInTheDocument();
+      expect(codeElement).toHaveTextContent("world");
+      expect(styledSpan).toBeInTheDocument();
+      expect(styledSpan).toHaveClass("ansi-bold", "ansi-underline");
+      expect(container.innerHTML).toBe(
+        '<code><span class="ansi-bold ansi-underline">world</span></code>',
+      );
+    });
+
     test("can use useClasses with linkify", () => {
       const { container } = render(
         React.createElement(
@@ -431,6 +453,39 @@ describe("Ansi", () => {
       expect(container.innerHTML).toBe(
         '<code><span>hello </span><span style="color: rgb(0, 187, 0); font-weight: bold;">world</span><span>!</span></code>',
       );
+    });
+
+    test("can combine text decoration styles", () => {
+      const { container } = render(
+        React.createElement(
+          Ansi,
+          {},
+          BOLD_UNDERLINE + "bold and underlined" + RESET,
+        ),
+      );
+      const styledSpan = container.querySelector("span");
+
+      expect(styledSpan).toBeInTheDocument();
+      expect(styledSpan).toHaveStyle({
+        fontWeight: "bold",
+        textDecoration: "underline",
+      });
+    });
+
+    test("combines multiple text decoration lines", () => {
+      const { container } = render(
+        React.createElement(
+          Ansi,
+          {},
+          UNDERLINE_STRIKETHROUGH + "underlined and crossed out" + RESET,
+        ),
+      );
+      const styledSpan = container.querySelector("span");
+
+      expect(styledSpan).toBeInTheDocument();
+      expect(styledSpan).toHaveStyle({
+        textDecoration: "underline line-through",
+      });
     });
   });
 });

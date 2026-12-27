@@ -32,24 +32,23 @@ function ansiToJSON(
  * @return {String} class name(s)
  */
 function createClass(bundle: AnserJsonEntry): string | null {
-  let classNames: string = "";
+  const classNames: string[] = [];
 
   if (bundle.bg) {
-    classNames += `${bundle.bg}-bg `;
+    classNames.push(bundle.bg + "-bg");
   }
   if (bundle.fg) {
-    classNames += `${bundle.fg}-fg `;
+    classNames.push(bundle.fg + "-fg");
   }
-  if (bundle.decoration) {
-    classNames += `ansi-${bundle.decoration} `;
+  for (const decoration of bundle.decorations) {
+    classNames.push("ansi-" + decoration);
   }
 
-  if (classNames === "") {
+  if (classNames.length === 0) {
     return null;
   }
 
-  classNames = classNames.substring(0, classNames.length - 1);
-  return classNames;
+  return classNames.join(" ");
 }
 
 /**
@@ -61,37 +60,45 @@ function createClass(bundle: AnserJsonEntry): string | null {
  */
 function createStyle(bundle: AnserJsonEntry): React.CSSProperties {
   const style: React.CSSProperties = {};
+  const textDecorations: string[] = [];
   if (bundle.bg) {
     style.backgroundColor = `rgb(${bundle.bg})`;
   }
   if (bundle.fg) {
     style.color = `rgb(${bundle.fg})`;
   }
-  switch (bundle.decoration) {
-    case "bold":
-      style.fontWeight = "bold";
-      break;
-    case "dim":
-      style.opacity = "0.5";
-      break;
-    case "italic":
-      style.fontStyle = "italic";
-      break;
-    case "hidden":
-      style.visibility = "hidden";
-      break;
-    case "strikethrough":
-      style.textDecoration = "line-through";
-      break;
-    case "underline":
-      style.textDecoration = "underline";
-      break;
-    case "blink":
-      style.textDecoration = "blink";
-      break;
-    default:
-      break;
+  for (const decoration of bundle.decorations) {
+    switch (decoration) {
+      case "bold":
+        style.fontWeight = "bold";
+        break;
+      case "dim":
+        style.opacity = "0.5";
+        break;
+      case "italic":
+        style.fontStyle = "italic";
+        break;
+      case "hidden":
+        style.visibility = "hidden";
+        break;
+      case "strikethrough":
+        textDecorations.push("line-through");
+        break;
+      case "underline":
+        textDecorations.push("underline");
+        break;
+      case "blink":
+        textDecorations.push("blink");
+        break;
+      default:
+        break;
+    }
   }
+
+  if (textDecorations.length > 0) {
+    style.textDecoration = textDecorations.join(" ");
+  }
+
   return style;
 }
 
